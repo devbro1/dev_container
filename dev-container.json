@@ -1,0 +1,42 @@
+{
+  "tools": [
+    "node",
+    "python",
+    "uv",
+    "go",
+    "rust",
+    "yarn",
+    "nx",
+    "claude",
+    "codex",
+    "gemini",
+    "copilot",
+    "terraform",
+    "vault",
+    "gh",
+    "glab",
+    "psql",
+    "mysql",
+    "redis-cli",
+    "sops",
+    "age",
+    "oathtool",
+    "pwgen",
+    "snyk",
+    "yq",
+    "asdf",
+    "man",
+    "chrome"
+  ],
+  "clouds": [
+    "aws",
+    "azure",
+    "gcloud"
+  ],
+  "services": [
+    "postgresql-db",
+    "redis"
+  ],
+  "gitName": "Pashmak Meow",
+  "gitEmail": "pashmak.meow@example.com"
+}

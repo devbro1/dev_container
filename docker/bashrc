@@ -7,8 +7,8 @@ fi
 
 #export PS1="\u@$(ip addr show dev eth0 | grep "inet " | cut -d" " -f6) \W\\$ "
 # User specific aliases and functions
-source /etc/bash_completion.d/git-prompt
-source /etc/bash_completion
+[ -f /etc/bash_completion.d/git-prompt ] && source /etc/bash_completion.d/git-prompt
+[ -f /etc/bash_completion ] && source /etc/bash_completion
 
 export PS1='\[\033[32m\]\t \u@$(cat /etc/hostname) \[\033[01;30m\][\[\033[00m\]\h\[\033[01;30m\]:\[\033[0;36m\]\w$(__git_ps1 "\[\033[00;32m\]@ \[\033[01;32m\]%s")\[\033[01;30m\]]\[\033[00m\]\n\$ '
 export PATH=$PATH:/root/.config/composer/vendor/bin/
@@ -25,18 +25,22 @@ export TF_VAR_DD_API_KEY=$DD_API_KEY
 export DD_HOST="https://api.datadoghq.com/"
 
 # Disable brew auto update
-export HOMEBREW_NO_AUTO_UPDATE=0
+export HOMEBREW_NO_AUTO_UPDATE=1
+
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.bun/bin:$HOME/.deno/bin:$PATH"
 
 export NVM_DIR="$HOME/.nvm"
-[ -s "/home/linuxbrew/.linuxbrew/opt/nvm/nvm.sh" ] && \. "/home/linuxbrew/.linuxbrew/opt/nvm/nvm.sh"  # This loads nvm
-[ -s "/home/linuxbrew/.linuxbrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/home/linuxbrew/.linuxbrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
-nvm use default
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+    . "$NVM_DIR/nvm.sh"
+    [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
+    nvm use default >/dev/null
+fi
 
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+[ -x /home/linuxbrew/.linuxbrew/bin/brew ] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 
 psqll() {
     DB_NAME="${@:-practice_db_1}"
-    psql -U postgres -h pg-db $DB_NAME
+    psql -U postgres -h postgresql-db $DB_NAME
 }
 
 gitdiff() {

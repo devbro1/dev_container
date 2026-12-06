@@ -1,12 +1,14 @@
-#docker-compose up -d
-#docker-compose -f "docker-compose.yml" up -d --build web
-version: "3.8"
+# Run `node scripts/configure.mjs` to pick tools and services.
+# Services other than `development` only start when listed in COMPOSE_PROFILES (.env).
 services:
   development:
     hostname: "main"
     build:
       context: .
       dockerfile: docker/dev.Dockerfile
+      args:
+        GIT_USER_NAME: ${GIT_USER_NAME:-}
+        GIT_USER_EMAIL: ${GIT_USER_EMAIL:-}
     environment:
     - DB_PASSWORD=dbpassword
     - DB_USER=dbadmin
@@ -18,8 +20,9 @@ services:
     - ./:/host_machine/:rw
     - dev_root:/root/:rw
 
-  pg-db:
-    image: postgres:16.2
+  postgresql-db:
+    profiles: ["postgresql-db"]
+    image: postgres:19.0
     ports:
         - "5432:5432"
     environment:
@@ -28,7 +31,8 @@ services:
         - POSTGRES_PASSWORD=dbpassword
 
   mongodb:
-    image: mongo:7.0.9
+    profiles: ["mongodb"]
+    image: mongo:9.0.8
     ports:
       - "27017:27017"
     restart: always
@@ -36,8 +40,9 @@ services:
       - MONGO_INITDB_ROOT_USERNAME=dbadmin
       - MONGO_INITDB_ROOT_PASSWORD=dbpassword
 
-  mysql:
-    image: mysql:8.0
+  mysql-db:
+    profiles: ["mysql-db"]
+    image: mysql:26.10.0
     ports:
       - "3306:3306"
     restart: always
@@ -50,6 +55,7 @@ services:
       - mysql_data:/var/lib/mysql
   
   localstack:
+    profiles: ["localstack"]
     container_name: "${LOCALSTACK_DOCKER_NAME:-localstack-main}"
     image: localstack/localstack:latest
     environment:
@@ -60,20 +66,23 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock"
 
   elasticsearch:
-    image: elasticsearch:8.0.0
+    profiles: ["elasticsearch"]
+    image: elasticsearch:9.5.7
     ports:
       - "9200:9200"
       - "9300:9300"
     environment:
       - ELASTIC_PASSWORD=elasticsearch
-      - ELASTIC_USERNAME=elasticsearch
+      - discovery.type=single-node
     
   rabbitmq:
-    image: rabbitmq:3.13.1-management-alpine
+    profiles: ["rabbitmq"]
+    image: rabbitmq:4.4.1-management-alpine
     ports:
       - "5672:5672"
       - "15672:15672"
   metabase:
+    profiles: ["metabase"]
     image: metabase/metabase:latest
     ports:
       - "3300:3300"
@@ -84,9 +93,10 @@ services:
       - MB_DB_PORT=5432
       - MB_DB_USER=postgres
       - MB_DB_PASS=postgres
-      - MB_DB_HOST=postgres
+      - MB_DB_HOST=postgresql-db
   redis:
-    image: redis:8.2.1
+    profiles: ["redis"]
+    image: redis:8.12.1
     ports:
       - "6379:6379"
     restart: always
